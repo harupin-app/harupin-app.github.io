@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>하루핀 여행 초대</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="하루핀">
+<meta property="og:title" content="하루핀 여행에 초대받았어요">
+<meta property="og:description" content="눌러서 함께 여행 일정을 짜 보세요">
+<meta property="og:image" content="https://harupin-app.github.io/icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+<style>
+.invite{background:var(--card);border-radius:22px;padding:28px 20px;text-align:center;margin:0 0 14px}
+.invite img{width:72px;height:72px;border-radius:18px}
+.code{font-size:28px;font-weight:800;letter-spacing:4px;margin:8px 0 4px}
+.btn{display:block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:15px;margin:12px 0 0}
+.btn.sub{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.hide{display:none}
+</style>
+</head>
+<body><main>
+<div class="invite">
+  <img src="icon.png" alt="하루핀">
+  <h1 style="margin-top:12px">여행에 초대받았어요</h1>
+  <p class="meta" style="margin:0">하루핀에서 함께 일정을 짜고 이야기해요</p>
+  <div id="has-code" class="hide">
+    <div class="code" id="code"></div>
+    <a class="btn" id="open" href="#">하루핀에서 참여하기</a>
+    <a class="btn sub" id="copy" href="#">초대 코드 복사</a>
+  </div>
+  <p id="no-code" class="hide" style="margin-top:16px">초대 코드가 없는 링크예요. 초대한 분께 링크를 다시 받아 주세요.</p>
+</div>
+
+<section>
+  <h2>하루핀이 없나요?</h2>
+  <ol>
+    <li><a href="https://play.google.com/store/apps/details?id=com.harupin.app">구글 플레이에서 하루핀 설치</a> (안드로이드)</li>
+    <li>설치하고 로그인한 뒤, <b>이 링크를 한 번 더 눌러</b> 주세요.</li>
+    <li>또는 앱 홈의 <b>초대 코드로 참여</b>에 위 코드를 넣어도 돼요.</li>
+  </ol>
+  <p class="note">지금은 지인 테스트 중이라 테스터로 등록된 분만 설치할 수 있어요. 아이폰 앱은 아직 준비 중이에요.</p>
+</section>
+<footer>하루핀 · 문의 <a href="mailto:AppHaruPin@gmail.com">AppHaruPin@gmail.com</a></footer>
+</main>
+<script>
+(function () {
+  var raw = new URLSearchParams(location.search).get('c') || '';
+  var code = raw.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!/^[0-9A-Z]{8}$/.test(code)) {
+    document.getElementById('no-code').className = '';
+    return;
+  }
+  document.getElementById('has-code').className = '';
+  document.getElementById('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
+
+  var store = 'https://play.google.com/store/apps/details?id=com.harupin.app';
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  // 안드로이드: 앱이 있으면 앱이 열리고, 없으면 플레이 스토어로 간다
+  var appUrl = isAndroid
+    ? 'intent://join?code=' + code + '#Intent;scheme=travelplanner;package=com.harupin.app;S.browser_fallback_url=' + encodeURIComponent(store) + ';end'
+    : 'travelplanner://join?code=' + code;
+  var open = document.getElementById('open');
+  open.href = appUrl;
+
+  document.getElementById('copy').addEventListener('click', function (e) {
+    e.preventDefault();
+    var text = code.slice(0, 4) + '-' + code.slice(4);
+    var done = function () { e.target.textContent = '복사했어요'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+  });
+
+  // 링크를 누르자마자 앱을 열어 본다. 앱이 없으면 이 페이지로 돌아와(#noapp) 설치 안내를 보여 준다.
+  if (isAndroid && location.hash !== '#noapp') {
+    var back = location.href.split('#')[0] + '#noapp';
+    var tryUrl = 'intent://join?code=' + code + '#Intent;scheme=travelplanner;package=com.harupin.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+    setTimeout(function () { location.href = tryUrl; }, 300);
+  }
+})();
+</script>
+</body>
+</html>
